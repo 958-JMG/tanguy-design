@@ -15,9 +15,21 @@
 
 const Anthropic = require('@anthropic-ai/sdk');
 
+// 01/12/2026 : claude-sonnet-4-5 a été retiré par Anthropic le 30/11/2026 (404
+// not_found_error sur tous les imports PDF). Remplaçant officiel : claude-sonnet-5-5.
 const MODELES = {
-  anthropic: { premium: 'claude-opus-4-7', standard: 'claude-sonnet-4-5', rapide: 'claude-haiku-4-5-20251001' },
+  anthropic: { premium: 'claude-opus-4-7', standard: 'claude-sonnet-5-5', rapide: 'claude-haiku-4-5-20251001' },
   mistral: { premium: 'mistral-large-latest', standard: 'mistral-large-latest', rapide: 'mistral-small-latest' },
+};
+
+// Effort explicite par niveau, envoyé seulement aux modèles qui l'acceptent
+// (Haiku 4.5 le refuse). Sonnet 5.5 réfléchit par défaut à l'effort « high » :
+// plus lent, et la réflexion compte dans maxTokens — un devis fournisseur
+// (14 000 jetons) finirait en « trop de détails ». « low » saute la réflexion sur
+// les demandes simples : c'est le réglage le plus proche de Sonnet 4.5, qui ne
+// réfléchissait pas, et celui recommandé pour l'extraction de données.
+const EFFORTS = {
+  anthropic: { standard: 'low' },
 };
 
 /** Fournisseur actif. Défaut : anthropic (aucune variable à poser). */
@@ -120,15 +132,37 @@ async function completer({ niveau = 'standard', system, messages, maxTokens = 81
     return appelMistral({ niveau, system, messages, maxTokens });
   }
 
-  const params = {
-    model: modele(niveau),
-    max_tokens: maxTokens,
-    ...(system ? { system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] } : {}),
-    messages,
-  };
+  const params = parametresAnthropic({ niveau, system, messages, maxTokens });
   const r = lectureLongue
     ? await require('./ai-lecture-longue').lireFluxAnthropic(anthropic(), params)
     : await anthropic().messages.create(params);
+  return lireReponseAnthropic(r);
+}
+
+/** Corps de la requête Messages (pur, testé sans réseau). */
+function parametresAnthropic({ niveau = 'standard', system, messages, maxTokens = 8192 } = {}) {
+  const effort = EFFORTS.anthropic[niveau];
+  return {
+    model: MODELES.anthropic[niveau] || MODELES.anthropic.standard,
+    max_tokens: maxTokens,
+    ...(effort ? { output_config: { effort } } : {}),
+    ...(system ? { system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] } : {}),
+    messages,
+  };
+}
+
+/**
+ * Réponse → `{ texte, … }`. Les modèles récents peuvent commencer par un bloc
+ * `thinking` (vide par défaut) : on ne garde que les blocs `text`, par type.
+ */
+function lireReponseAnthropic(r) {
+  if (r.stop_reason === 'refusal') {
+    const categorie = r.stop_details?.category ? ` (${r.stop_details.category})` : '';
+    throw new Error(
+      `Le modèle a refusé d'analyser ce document${categorie}. Aucun devis n'a été créé ; ` +
+        'réessaie ou fais vérifier ce document.',
+    );
+  }
   return {
     texte: (r.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n'),
     modele: r.model,
@@ -138,4 +172,7 @@ async function completer({ niveau = 'standard', system, messages, maxTokens = 81
   };
 }
 
-module.exports = { completer, fournisseur, estConfigure, litLesDocuments, modele, MODELES };
+module.exports = {
+  completer, fournisseur, estConfigure, litLesDocuments, modele, MODELES, EFFORTS,
+  parametresAnthropic, lireReponseAnthropic,
+};

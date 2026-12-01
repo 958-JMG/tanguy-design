@@ -6,8 +6,7 @@
  * "Factures fournisseurs" + rapprochement automatique avec la commande liée.
  */
 
-const { completer } = require('./ai');
-const MODEL = 'claude-sonnet-4-5';
+const { completer } = require('./ai'); // modèle : niveau « standard » de services/ai.js
 
 const SCHEMA_PROMPT = `Tu es l'assistante administrative de Tanguy Design (agence cuisine sur-mesure à Vannes). Tu saisis les factures reçues des fournisseurs (fabricants de meubles type Modulnova, électroménager, plans de travail, quincaillerie, transporteurs…).
 

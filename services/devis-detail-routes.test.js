@@ -151,10 +151,13 @@ test('Pennylane : sans remise article, seul le renvoi lisible et la remise globa
     assert.deepEqual(get(T.devis, id).fields[field], avant[field], field);
   }
 });
+// Le devis d'essai est daté du jour : une date écrite en dur cesse de simuler une
+// modification le jour où elle tombe (échec du 01/12/2026). Le lendemain diffère toujours.
+const lendemain = (iso) => new Date(Date.parse(iso) + 86_400_000).toISOString().slice(0, 10);
 test('annexe modifiée : le devis commercial doit rester lié à sa version interne, une simple pièce jointe ne suffit pas', async () => {
   const d = get(T.devis, devisId).fields;
   const ancienQuote = d['Pennylane quote ID'];
-  const date = d['Date devis']; d['Date devis'] = '2026-12-01';
+  const date = d['Date devis']; d['Date devis'] = lendemain(date);
   try {
     const r = await banc.appel('POST', `/api/devis/${devisId}/pennylane/annexe`, {});
     assert.equal(r.status, 409); assert.match(r.json.error, /Régénérer/);
@@ -188,7 +191,7 @@ test('ancien devis : annexe d’origine accessible, nouvelle présentation seule
   const { text } = await require('unpdf').extractText(new Uint8Array(pdf), { mergePages: true });
   assert.ok(text.includes(ancien.version)); assert.match(text, /Livraison, pose et éco-participation/);
   // Le maintien de l'ancien rendu ne permet pas de contourner une modification.
-  const date = d['Date devis']; d['Date devis'] = '2026-12-02';
+  const date = d['Date devis']; d['Date devis'] = lendemain(date);
   assert.equal((await banc.appel('GET', `/api/devis/${id}/pennylane/annexe`)).status, 409);
   d['Date devis'] = date;
   const nouveau = await banc.appel('POST', `/api/devis/${id}/pennylane`, { force: true });
