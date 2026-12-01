@@ -1,10 +1,11 @@
 # Tanguy Design — état partagé
 
-## 1er décembre 2026 — Imports PDF en panne : correctif prêt, non publié · Claude
+## 1er décembre 2026 — Imports PDF rétablis : correctif publié · Claude
 
-- 🔴 **Production** : depuis le 30/11/2026, tous les imports lus par l’IA échouent en 404, car Anthropic a retiré `claude-sonnet-4-5`. La panne touche les devis fournisseur, les devis Winner, les devis artisan, les factures fournisseur et les transcriptions Plaud.
-- 🛠️ **Correctif local** sur `claude/tanguy-modele-ia-20261201` : niveau standard sur `claude-sonnet-5-5`, effort `low`, refus du modèle signalé clairement. Tests sur données fictives : 5/5 sur la passerelle IA (vrai SDK, faux serveur local), 29/29 sur les routes Winner et les lecteurs. Le seul échec du lot élargi, qui dépend de la date, existe déjà sur `main`.
-- ⏳ **Déploiement non prouvé** ; livraison client non confirmée. Prochaine action : accord JMG pour pousser, fusionner et publier, puis réimport réel du devis en échec.
+- 🔴 **Panne** : du 30/11 au 01/12/2026, tous les imports lus par l’IA échouaient en 404, car Anthropic a retiré `claude-sonnet-4-5`. Elle touchait les devis fournisseur, les devis Winner, les devis artisan, les factures fournisseur et les transcriptions Plaud.
+- 🛠️ **Correctif** : niveau standard sur `claude-sonnet-5-5`, effort `low`, refus du modèle signalé clairement. Deux tests Pennylane qui dépendaient de la date ont aussi été corrigés : ils bloquaient le déploiement.
+- ✅ **En ligne** : PR167, image `ac538e0`, déploiement [46623847092](https://github.com/958-JMG/tanguy-design/actions/runs/46623847092) après 767 tests verts ; santé 200, accès import sans session 401.
+- ⏳ **À confirmer** : premier import réel sur le nouveau modèle (réimport du devis en échec). Relecture Codex à faire. Réception par la cliente non confirmée.
 
 
 ## 27 novembre 2026 — Correction Devis express publiée · Codex / Claude
