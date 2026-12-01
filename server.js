@@ -760,7 +760,7 @@ app.get('/api/retro-apporteurs', requireAuth, requireAdmin, async (req, res) => 
 
 // --- Admin : IA suggestions cockpit (Sprint 4 P2) ---
 // Analyse l'état du cockpit (projets en cours, alertes, marges, blockages) et demande à
-// Claude (claude-sonnet-4-5) une synthèse + 5 suggestions actionnables. Admin only.
+// Claude (niveau « standard » de services/ai.js) une synthèse + 5 suggestions actionnables. Admin only.
 // (Grand nettoyage 2026-06-07 : requireAdmin était redéfini ici à l'identique —
 // doublon supprimé, on utilise la définition RC Pro 2026 plus haut.)
 // --- Export / réversibilité : le cockpit produit un ZIP complet de ses données ---

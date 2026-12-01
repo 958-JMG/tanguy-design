@@ -6,9 +6,7 @@
  * prêt à être inséré dans les tables Devis / Zones / Lignes / Échéances.
  */
 
-const { completer } = require('./ai');
-
-const MODEL = 'claude-sonnet-4-5';
+const { completer } = require('./ai'); // modèle : niveau « standard » de services/ai.js
 
 const SCHEMA_PROMPT = `Tu es un expert en analyse de devis de cuisine Tanguy Design (agence cuisine Vannes).
 

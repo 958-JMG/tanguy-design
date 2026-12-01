@@ -27,11 +27,8 @@
  * Devis commerciaux simples lus en texte ; nomenclatures et scans lus visuellement.
  */
 
-const { completer } = require('./ai');
+const { completer } = require('./ai'); // modèle : niveau « standard » de services/ai.js
 const { createHash } = require('node:crypto');
-
-// Modèle aligné sur les autres parsers du cockpit (devis-parser, facture-fournisseur-parser).
-const MODEL = 'claude-sonnet-4-5';
 
 const SCHEMA_PROMPT = `Tu es l'assistante de chiffrage de Tanguy Design (agence cuisine sur-mesure à Vannes). Tu reçois un DEVIS (et NON une facture), soit un devis client Tanguy préparé à partir de catalogues, soit un devis fournisseur émis par un fabricant ou un sous-traitant (meubles type Novamobili/Modulnova/Metron, plans de travail type Granit Evolution, électroménager, etc.). Ton but : en extraire les données fiables pour pré-remplir un devis client.
 
@@ -219,4 +216,4 @@ function extractJson(text) {
   }
 }
 
-module.exports = { parseDevisFournisseurPdf, extractJson, MODEL, SCHEMA_PROMPT, contenuPdf, creerLecteur, normaliserEcoRepartie };
+module.exports = { parseDevisFournisseurPdf, extractJson, SCHEMA_PROMPT, contenuPdf, creerLecteur, normaliserEcoRepartie };

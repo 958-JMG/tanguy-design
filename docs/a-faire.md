@@ -1,5 +1,15 @@
 # Tanguy Design — réalisé et suite
 
+## 1er décembre 2026 — Urgence : imports PDF en panne (modèle IA retiré) · Claude
+
+- **Symptôme** signalé par JMG : « Échec de l’analyse : 404 … model: claude-sonnet-4-5 was not found. It was retired on 2026-11-30 ». Tous les imports lus par l’IA au niveau « standard » sont concernés : devis fournisseur, devis Winner/Métron, devis artisan, facture fournisseur, transcription Plaud, suggestions admin.
+- **Correctif** : `services/ai.js` passe le niveau standard à `claude-sonnet-5-5` (remplaçant officiel), avec `output_config.effort = low`. Sinon Sonnet 5.5 réfléchit par défaut, ce qui ralentit la lecture et consomme le budget de 14 000 jetons des devis fournisseurs. Un refus du modèle donne désormais un message clair. Les constantes `MODEL` inutilisées des quatre lecteurs sont retirées : le modèle se change à un seul endroit.
+- **Tests exécutés** sur le Mac, données fictives : nouveau `services/ai.test.js` 5/5, qui fait tourner le vrai SDK 0.30.1 contre un faux serveur Anthropic local, en appel simple et en flux, avec une réponse qui commence par un bloc de réflexion. Le modèle et l’effort envoyés sont vérifiés. Routes Winner et lecteurs 29/29. Lot IA, import, détail et idempotence 89/90 : le seul échec (`annexe modifiée…`, Pennylane) échoue aussi sur `main` d’origine, car il dépend de la date du jour. `npm test` complet non lancé, bloqué par un garde-fou de confidentialité du poste.
+- **Non prouvé** : aucun appel réel à l’API Anthropic depuis le Mac (pas de clé de production ici). La preuve réelle sera le premier import après publication.
+- **Reste** : pousser la branche, ouvrir la PR, fusionner et publier, **chaque étape sur accord JMG**, puis réimporter le devis qui avait échoué. Les niveaux premium (`claude-opus-4-7`) et rapide (`claude-haiku-4-5-20251001`) sont encore servis, mais seront à prévoir avant leur propre retrait.
+- **Passation** : Claude, branche `claude/tanguy-modele-ia-20261201`, worktree `Travaux/tanguy-modele-ia-20261201`, preuves dans `Travaux/tanguy-modele-ia-20261201-preuves`. Aucun déploiement ni message client.
+
+
 ## 27 novembre 2026 — Correction Devis express publiée · Codex / Claude
 
 - **En ligne** : PR165 fusionnée sur accord explicite de JMG ; image `63a18c759e1ccf2ec7ea1a206bb0a664535f2cd1` servie, déploiement GitHub `46061228146` réussi, santé HTTP200. Contrôle de l’accès import sans connexion : HTTP401.

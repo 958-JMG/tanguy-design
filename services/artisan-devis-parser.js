@@ -6,8 +6,7 @@
  * un record dans la table "Devis Artisans" + calculer la rétro-commission 5%.
  */
 
-const { completer } = require('./ai');
-const MODEL = 'claude-sonnet-4-5';
+const { completer } = require('./ai'); // modèle : niveau « standard » de services/ai.js
 
 const SCHEMA_PROMPT = `Tu es un expert en analyse de devis d'artisans du bâtiment (carreleur, plombier, électricien, peintre, menuisier, etc.) destinés à Tanguy Design (agence cuisine à Vannes, qui coordonne des chantiers).
 
