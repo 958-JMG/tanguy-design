@@ -35,7 +35,7 @@ export function renderImportDetail(out, res, creer) {
     <label>Intitulé du devis<input id="dd-designation" style="width:100%" value="${esc(p.produit_resume)}"></label>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px">
       ${champ(t, 'total_ht', 'Total HT du document')}${champ(t, 'total_ttc', 'Total TTC du document')}${champ(t, 'tva_montant', 'TVA totale du document')}
-      ${champ(t, 'remise_globale_ht', 'Remise globale HT')}${champ(t, 'remise_globale_pct', 'Remise globale %')}${champ(t, 'eco_ht', 'Éco totale HT du document')}
+      ${champ(t, 'remise_globale_ht', 'Remise globale HT')}${champ(t, 'remise_globale_pct', 'Remise globale %')}${champ(t, 'eco_ht', 'Éco totale HT du document (0 si aucune)')}
       <label>Éco dans le total du document<select id="dd-incluse"><option value="">À préciser</option><option value="oui" ${t.eco_incluse === true ? 'selected' : ''}>Déjà incluse</option><option value="non" ${t.eco_incluse === false ? 'selected' : ''}>À ajouter une seule fois</option></select></label>
     </div>
   </div>
@@ -44,8 +44,8 @@ export function renderImportDetail(out, res, creer) {
     <details><summary style="cursor:pointer;font-weight:600">Informations communes au descriptif</summary><textarea id="dd-descriptif" rows="6" style="width:100%;margin-top:10px">${esc(p.descriptif_complet || '')}</textarea></details>
     <div id="dd-controle" role="status" aria-live="polite" style="margin-top:16px"></div>
     <label style="display:flex;align-items:flex-start;gap:8px;margin-top:18px"><input id="dd-verifie" type="checkbox">J’ai vérifié les références, les descriptifs, les remises et les totaux avec le document d’origine.</label>
-    <p id="dd-erreur" role="alert"></p>
-    <button class="btn btn-primary" id="dd-creer" style="margin-top:12px">Choisir le client et créer le devis</button>
+    <div id="dd-erreur" role="alert" tabindex="-1" style="margin-top:12px;color:var(--accent)"></div>
+    <button type="button" class="btn btn-primary" id="dd-creer" style="margin-top:12px">Choisir le client et créer le devis</button>
   </div>`;
   const lire = () => {
     const d = { ...p, produit_resume: out.querySelector('#dd-designation').value.trim(), descriptif_complet: out.querySelector('#dd-descriptif').value, totaux: { ...t }, lignes_detail: [] };
@@ -67,7 +67,7 @@ export function renderImportDetail(out, res, creer) {
       <div><small>Remise globale</small><div><strong>−${eurosDetail(c.totaux.remise_globale_ht)}</strong></div></div>
       <div><small>Net HT, éco comprise</small><div><strong>${eurosDetail(c.totaux.total_ht)}</strong></div></div>
       <div><small>Total TTC</small><div><strong>${eurosDetail(c.totaux.total_ttc)}</strong></div></div></div>
-      ${c.ok ? '<p style="color:var(--success,#37624b)"><strong>Les totaux correspondent au document.</strong></p>' : `<p><strong>À corriger avant création</strong></p><ul>${c.erreurs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}
+      ${c.ok ? '<p style="color:var(--success,#37624b)"><strong>Les totaux correspondent au document.</strong></p>' : `<p><strong>${c.erreurs.length} point(s) à compléter avant création</strong></p><ul>${c.erreurs.map((x, i) => `<li>${esc(x)} <button type="button" class="btn btn-ghost btn-sm" data-dd-correction="${i}">Corriger</button></li>`).join('')}</ul>`}
       ${c.alertes.filter(x => !x.includes('aucune référence')).map(x => `<p class="muted">${esc(x)}</p>`).join('')}`;
     c.lignes.forEach((l, i) => { out.querySelector(`[data-detail-ligne="${i}"] [data-net]`).textContent = l.total_ht != null ? eurosDetail(l.total_ht) + ' HT' : 'Net HT à préciser'; });
     out.querySelector('#dd-erreur').textContent = '';
@@ -75,12 +75,67 @@ export function renderImportDetail(out, res, creer) {
   out.addEventListener('input', calculer);
   out.addEventListener('change', calculer);
   out._ecoDetruire = () => { out.removeEventListener('input', calculer); out.removeEventListener('change', calculer); delete out._lireDetail; out.classList.remove('devis-import-detail'); };
-  out.querySelector('#dd-creer').onclick = () => {
-    const d = lire();
-    if (!d.controle.ok || !d.verifie) { out.querySelector('#dd-erreur').textContent = d.controle.ok ? 'Coche la vérification après relecture du document.' : 'Corrige les points signalés ci-dessus avant de créer le devis.'; out.querySelector('#dd-controle').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    creer();
+  const corriger = message => {
+    const cible = out.querySelector(cibleCorrectionDetail(message));
+    if (!cible) return;
+    for (let parent = cible.parentElement; parent && parent !== out; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
+    cible.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    cible.focus({ preventScroll: true });
+  };
+  const clicCorrection = e => {
+    const bouton = e.target.closest('[data-dd-correction]');
+    if (bouton) corriger(lire().controle.erreurs[Number(bouton.dataset.ddCorrection)] || '');
+  };
+  out.addEventListener('click', clicCorrection);
+  const detruire = out._ecoDetruire;
+  out._ecoDetruire = () => { detruire(); out.removeEventListener('click', clicCorrection); };
+  const montrerErreur = html => {
+    const el = out.querySelector('#dd-erreur');
+    el.innerHTML = html;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ behavior: 'instant', block: 'center' });
+  };
+  out.querySelector('#dd-creer').onclick = async () => {
+    const bouton = out.querySelector('#dd-creer');
+    if (bouton.disabled) return;
+    try {
+      const d = lire();
+      if (!d.controle.ok) {
+        montrerErreur(`<strong>Le devis n’est pas encore créé : ${d.controle.erreurs.length} point(s) à compléter.</strong><p>${esc(d.controle.erreurs[0])}</p><button type="button" class="btn btn-ghost" data-dd-correction="0">Corriger ce point</button>`);
+        return;
+      }
+      if (!d.verifie) { montrerErreur('Coche la vérification après relecture du document.'); return; }
+      bouton.disabled = true;
+      await creer();
+    } catch (e) {
+      // Une exception ne doit pas remonter au gestionnaire global qui remplace
+      // toute la page : le document importé et les corrections restent à l'écran.
+      montrerErreur(`<strong>Impossible d’ouvrir le choix du client.</strong><p>Vos informations sont conservées. Réessayez avec le bouton ci-dessous.</p><p>${esc(e?.message || 'Erreur inattendue.')}</p>`);
+    } finally { bouton.disabled = false; }
   };
   calculer();
+}
+
+export function cibleCorrectionDetail(message) {
+  const ligne = /^Ligne (\d+)/.exec(message);
+  const debut = ligne ? `[data-detail-ligne="${Number(ligne[1]) - 1}"] ` : ':scope > .card:first-child ';
+  let champ;
+  if (/référence/.test(message)) champ = 'code_produit';
+  else if (/descriptif/.test(message)) champ = 'designation';
+  else if (/quantité/.test(message)) champ = 'quantite';
+  else if (/prix unitaire/.test(message)) champ = 'pu_ht';
+  else if (/taux de TVA/.test(message)) champ = 'tva_taux';
+  else if (/remise/.test(message) && !/net HT/.test(message)) champ = ligne ? 'remise_ht' : 'remise_globale_ht';
+  else if (/comprise dans le total/.test(message)) return '#dd-incluse';
+  else if (/éco-participation|Éco-participation/.test(message)) champ = 'eco_ht';
+  else if (/TTC/.test(message)) champ = 'total_ttc';
+  else if (/TVA/.test(message)) champ = 'tva_montant';
+  else champ = 'total_ht';
+  const explicite = /invalide \((\w+)\)/.exec(message)?.[1];
+  if (['quantite', 'pu_ht', 'total_ht', 'total_ttc', 'remise_ht', 'remise_pct', 'eco_ht', 'tva_taux', 'tva_montant', 'remise_globale_ht', 'remise_globale_pct'].includes(explicite)) champ = explicite;
+  return `${debut}[data-champ="${champ}"]`;
 }
 
 export function renderDetailEnregistre(fields) {
