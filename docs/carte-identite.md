@@ -1,5 +1,12 @@
 # Tanguy Design — état partagé
 
+## 3 décembre 2026 — Bouton de création du Devis express · diagnostic Codex
+
+- **Signalement** : Virginie, tâche Pilotage existante `tk_fa28c408-d9bd-4242-ba1b-0031da26123f`, 10 h 55 Paris. Après la case « vérifié », le bouton « Choisir le client et créer le devis » paraît sans effet. Le contexte enregistré confirme Chrome 158 sur Windows ; aucun fichier associé au signalement. Tâche et quota SAV inchangés.
+- **Vérifié localement** sur `origin/main` `7fb82af` : application complète, import CSV fictif à trois lignes, références multiples et zéros initiaux, remises, éco incluse, confirmation obligatoire, modification d'un montant puis retour au montant juste, ouverture du choix de projet, création unique, fiche détaillée et annexe Pennylane simulée. Chromium et WebKit passent, affichages 1280 et 390 px ; second import sur le même écran également réussi dans Chromium. Aucune erreur JavaScript. Les appels externes du navigateur sont bloqués par le banc (une ressource externe refusée dans Chromium). WebKit local HTTP : seule la directive CSP de montée HTTPS est retirée dans le banc, pas dans le code applicatif. Suite complète non exécutée, aucun code métier modifié.
+- **Conclusion** : panne non reproduite, cause non établie, aucune correction annoncée. Fichier réel, contenu du contrôle des totaux et écran après clic nécessaires pour poursuivre ; aucune preuve que le document concerné soit MÉCHIN. Files de demandes prêtes/en cours vides ; documents historiques du hub non assimilés au fichier du signalement. Santé publique HTTP 200 : ne valide pas ce parcours en production.
+- **Passation** : Codex, branche `codex/tanguy-devis-bouton-20261203`, worktree `/Users/jmg/Developer/9-58/Travaux/tanguy-devis-bouton-20261203`, preuves dans le dossier voisin `-preuves` (scripts, journaux, captures, PDF fictif). Documentation locale uniquement, non poussée donc non visible par Pilotage sur main. Aucun déploiement, envoi client, création de devis réel ni livraison confirmée. Prochaine action : obtenir le fichier exact et une capture après clic, puis reproduire avant de corriger.
+
 ## 1er décembre 2026 — Imports PDF rétablis : correctif publié · Claude
 
 - 🔴 **Panne** : du 30/11 au 01/12/2026, tous les imports lus par l’IA échouaient en 404, car Anthropic a retiré `claude-sonnet-4-5`. Elle touchait les devis fournisseur, les devis Winner, les devis artisan, les factures fournisseur et les transcriptions Plaud.
