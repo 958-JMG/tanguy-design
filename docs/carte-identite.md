@@ -1,5 +1,13 @@
 # Tanguy Design — état partagé
 
+## 3 décembre 2026 — Correction du bouton publiée et recette en ligne · Codex
+
+- **En ligne** sur accord explicite JMG : PR [169](https://github.com/958-JMG/tanguy-design/pull/169), image `3cb4ac4a9acac7a9d90482f119333e08a8fcaf2f`, déploiement [47084652302](https://github.com/958-JMG/tanguy-design/actions/runs/47084652302) réussi ; image servie et santé HTTP 200 vérifiées. Suite 769/769 et quatre recettes locales Chromium/WebKit bureau/mobile réussies.
+- **Recette réelle vers 11 h 20 Paris** : session Safari de JMG, CSV fictif. Le bouton affiche les deux blocages ; « Corriger ce point » cible la référence manquante puis l'éco ; les montants 600 HT / 720 TTC restent identiques. La relecture est exigée, puis la fenêtre de choix projet/client s'ouvre. Mode « Nouveau chantier pour un client » contrôlé, puis annulation et formulaire vidé. Aucun devis réel créé, aucun client/projet modifié, aucun appel Pennylane de recette.
+- **Message envoyé** à Virginie à son adresse historique le 03/12 à 11 h 21 Paris, via Pilotage/TEM, charte Aube et signature complète unique relues. Message `0e3cbb48-b077-48e2-8144-c0fb929f61c6`, HTTP 200, `sent=true`, trace confirmée. Le mail explique les blocages désormais visibles et la conservation de saisie ; il ne prétend pas avoir validé son fichier personnel. Aucun document demandé à JMG ou à Virginie.
+- **Limite et suivi** : le champ exact bloquant le PDF signalé n'était pas journalisé. Défauts d'interface prouvés et corrigés, parcours vérifié sur données fictives ; résultat du nouvel essai de Virginie et lecture du mail non confirmés. Même tâche SAV conservée, aucun doublon. Consigne globale n°12 enregistrée et vérifiée sur Mac/hub : prise en charge complète avec les éléments disponibles, sans renvoi par défaut vers JMG.
+- **Passation** : Codex, branche documentaire `codex/tanguy-devis-bouton-suivi-20261203`, preuves privées `Travaux/tanguy-devis-bouton-20261203-preuves` et hub `Administration/Operations/tanguy-bouton-20261203`. Pas de nouvelle livraison complète du cockpit ; cette intervention traite le SAV du bouton.
+
 ## 3 décembre 2026 — Reprise complète du SAV Devis express · Codex
 
 - **Accord JMG dans la session** : poursuivre sans lui réclamer de fichier ; correction, tests, publication, recette en ligne puis message à Virginie. Cette reprise remplace l'attente de document notée dans le diagnostic initial ci-dessous.
