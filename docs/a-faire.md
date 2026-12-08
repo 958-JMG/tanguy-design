@@ -1,5 +1,15 @@
 # Tanguy Design — réalisé et suite
 
+## 8 décembre 2026 — Publication autorisée, activation Scaleway retardée · Codex
+
+- **Autorisation JMG** : « Tu me mets tout ça en ligne », après préparation. Aucune création Pennylane maintenue.
+- **Publié sur GitHub** : PR [171](https://github.com/958-JMG/tanguy-design/pull/171) fusionnée, révision `36352c399d0c1c8854c4842b8c757cfd9ddd92f0`. CI PR et tests du déploiement réussis. Image construite et envoyée au registre.
+- **Activation non confirmée** : workflow [48068162339](https://github.com/958-JMG/tanguy-design/actions/runs/48068162339) en échec au contrôle après 5 minutes. API Scaleway : image demandée correcte, statut ancien API `pending` / actuel `updating`, aucun message d’erreur. Dernière demande de mise à jour 13:16:37 UTC (14:16 Paris). Aucun redéploiement supplémentaire ni changement de configuration.
+- **Contexte externe confirmé** : [maintenance Serverless fr-par du 8 décembre, prévue de 9 h à 19 h Paris](https://status.scaleway.com/incidents/w4cbhwf20j2c), annonçant des créations et mises à jour plus longues. Ce contexte est compatible avec l’attente observée, sans preuve exclusive de causalité.
+- **Recette réelle avant bascule** : Safari connecté JMG, CSV fictif 62 lignes. Ancienne version : seul blocage sur ligne 44 (4,05 × 29,90), TTC 45 487,38 € inchangé. Pas de clic de création. Formulaire rechargé et vidé. Santé publique HTTP200. Aucun devis, client ou projet créé, aucun appel Pennylane de recette.
+- **À terminer** : vérifier `ready` et l’image attendue, puis rejouer les deux imports fictifs en HTTPS sans création, contrôler les totaux et vider les formulaires. Ne pas annoncer le correctif actif avant cette preuve et ne pas relancer une mise à jour pendant l’opération en cours. Les deux CSV clients restent préparés dans le dossier privé de preuves ; ni données client ni fichiers signés dans GitHub ou en accès public.
+- **Passation** : `codex/tanguy-arrondi-publication-20261208`, preuves `Travaux/tanguy-arrondi-import-20261208-preuves`, suivi `publication.json` et journal de déploiement. Aucun envoi client. Santé hub : 0 rouge ; ClaudeCLI Mac déconnecté déjà signalé.
+
 ## 8 décembre 2026 — Arrondi et deux devis globaux préparés localement · Codex
 
 - **Demande JMG** : corriger l’arrondi, préparer les deux imports aux montants signés, tester le parcours complet ; aucune création Pennylane pour l’instant.
