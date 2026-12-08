@@ -1,5 +1,14 @@
 # Tanguy Design — état partagé
 
+## 8 décembre 2026 — PDF détaillés : coupure reproduite et correction · Codex
+
+- **Demande JMG dans la session** : créer les deux devis globaux à partir des PDF signés, tout vérifier, aucun envoi client ; résoudre l’erreur d’import transmise par capture.
+- **Cause prouvée** : l’import cuisine réel sur la version `36352c3` échoue après 71 s avec « trop de détails pour une seule analyse ». Le lecteur limite la réponse entière à 14 000 jetons. Une lecture complète nécessite plus de 15 000 jetons. Le précédent correctif d’arrondi est désormais servi, mais ne traite pas cette coupure.
+- **Correction** : plafond du seul lecteur de devis fournisseur porté à 48 000 jetons (Sonnet 5.5 : maximum officiel 128K, documentation vérifiée le 08/12). Un seul appel en flux ; délai de 8 min, refus et absence de cache des sorties tronquées maintenus. Consignes de lecture précisées : conserver deux articles identiques à cheval sur deux pages et distinguer l’éco incluse dans le total de celle incluse dans les articles. Aucune règle arithmétique assouplie.
+- **Vérifications** : 773 tests locaux verts, dont régression de réponse longue et refus des réponses tronquées ; recette locale Chromium 1280/390 px sur données fictives, création et contrôles visibles. Deux PDF sources analysés par le lecteur corrigé : 62 et 13 lignes, toutes quantités, prix unitaires, remises en euros et nets comparés à la préparation relue des originaux. Les deux taux de remise incohérents du PDF cuisine restent correctement signalés ; ils ne changent pas les montants signés. Les références absentes restent à confirmer par relecture.
+- **État à ce commit** : correction vérifiée localement, publication et recette HTTPS finales encore à effectuer. Deux fiches cockpit créées dans les projets existants et contrôlées ; création Pennylane et contrôle des originaux joints en cours, ne pas annoncer la tâche terminée. Aucun mail ni facture créé.
+- **Passation** : Codex, branche `codex/tanguy-import-long-20261208`, worktree `/Users/jmg/.codex/worktrees/tanguy-import-long-20261208/tanguy-design`, preuves privées dans le dossier voisin `tanguy-design-preuves`. Aucun PDF, détail client ou secret dans GitHub. Les essais automatisés utilisent des données fictives ; les lectures réelles sont limitées aux deux documents expressément confiés.
+
 ## 8 décembre 2026 — Publication autorisée, activation Scaleway retardée · Codex
 
 - **Autorisation JMG** : « Tu me mets tout ça en ligne », après préparation. Aucune création Pennylane maintenue.

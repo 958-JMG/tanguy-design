@@ -84,6 +84,36 @@ test('lecture longue : sortie tronquée refusée et non mémorisée', async () =
   assert.equal(appels, 2);
 });
 
+test('devis global : la réponse longue conserve les derniers articles, les références et les pièces éco', async () => {
+  const { creerLecteur } = require('./devis-fournisseur-parser');
+  const lignes = Array.from({ length: 62 }, (_, i) => ({
+    designation: `Article fictif ${i + 1} — finition et dimensions à conserver`,
+    code_produit: `000${i + 1}`, section: 'Mobilier fictif', type: 'article',
+    quantite: 1, pu_ht: 100, total_ht: 100, eco_ht: 0, tva_taux: 20,
+  }));
+  const document = { document: { numero: 'FICTIF-LONG' }, lignes_detail: lignes,
+    descriptif_complet: lignes.map(l => l.designation).join('\n'),
+    pieces_eco_contribution: [{ designation: 'Dernière tablette fictive', quantite: 2, longueur_mm: 1200, hauteur_mm: 400, epaisseur_mm: 19 }],
+    totaux: { total_ht: 6200, total_ttc: 7440, tva_montant: 1240, tva_taux: 20, eco_ht: 0, eco_incluse: true },
+  };
+  let appels = 0;
+  // Le fournisseur simulé atteint son plafond avant de terminer le JSON avec
+  // l'ancien budget. Même coupure que le signalement, sans aucun fichier client.
+  const ia = async ({ maxTokens, lectureLongue }) => {
+    appels++;
+    assert.equal(lectureLongue, true);
+    assert.ok(maxTokens <= 128000, 'limite du modèle respectée');
+    if (maxTokens < 20000) return { texte: JSON.stringify(document).slice(0, -120), arret: 'max_tokens' };
+    return { texte: JSON.stringify(document), arret: 'end_turn' };
+  };
+  const lire = creerLecteur({ extraire: async () => ({ text: [] }), ia });
+  const obtenu = await lire(Buffer.from('%PDF-devis-global-fictif'));
+  assert.equal(appels, 1, 'pas de seconde analyse payante automatique');
+  for (const k of Object.keys(document)) assert.deepStrictEqual(obtenu[k], document[k]);
+  const { controlerDetail } = await import('../public/v3/assets/js/core/devis-detail.mjs');
+  assert.equal(controlerDetail(obtenu).ok, true);
+});
+
 function ventilationFictive() {
   return { totaux: { total_ht: 280, total_ttc: 336, tva_taux: 20, tva_montant: 56, eco_ht: 10, eco_incluse: true, remise_globale_ht: 10 },
     lignes_detail: [
