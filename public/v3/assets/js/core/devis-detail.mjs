@@ -1,7 +1,14 @@
 // Même contrôle dans l'écran et sur le serveur. Les documents fournissent les
 // données ; ce module ne cherche ni référence ni prix dans un catalogue.
 export const CHAMP_DETAIL = 'Détail import';
-export const centimes = n => Math.round((Number(n) + Number.EPSILON) * 100);
+export const centimes = n => {
+  const c = Number(n) * 100;
+  // Corriger l'erreur binaire à l'échelle du montant : 4,05 × 29,90 donne
+  // 12109,499999999998 centimes. Un epsilon fixe ajouté aux euros est perdu.
+  // Cette correction reste de l'ordre de la précision machine ; aucune
+  // tolérance d'un centime n'est ajoutée aux comparaisons des montants signés.
+  return Math.round(c + Math.abs(c) * Number.EPSILON);
+};
 export const eurosDetail = n => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 export function nombreDetail(v) {
   if (v === null || v === undefined || v === '') return null;

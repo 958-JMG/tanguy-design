@@ -6,6 +6,21 @@ const { preparerDetail, verifierDetail, empreinteDetail } = require('./devis-det
 const { contenuAnnexe, genererAnnexe } = require('./devis-annexe');
 const core = () => import('../public/v3/assets/js/core/devis-detail.mjs');
 
+test('arrondi des quantités décimales au demi-centime, sans tolérer un vrai écart', async () => {
+  const { centimes, controlerDetail } = await core();
+  for (const [valeur, attendu] of [[4.05 * 29.90, 12110], [1.005, 101], [2.55 * 39.10, 9971],
+    [7.75 * 39.10, 30303], [121.094999999, 12109], [121.095000001, 12110],
+    [0, 0], [-1.005, -100], [99999999.99, 9999999999]]) assert.equal(centimes(valeur), attendu);
+  const d = { lignes_detail: [{ designation: 'Profilé fictif', code_produit: 'TEST-001',
+    quantite: 4.05, pu_ht: 29.90, total_ht: 121.10, tva_taux: 20 }],
+    totaux: { total_ht: 121.10, total_ttc: 145.32, tva_montant: 24.22, eco_ht: 0 } };
+  assert.equal(controlerDetail(d).ok, true);
+  for (const net of [121.09, 121.11]) {
+    d.lignes_detail[0].total_ht = net;
+    assert.match(controlerDetail(d).erreurs.join('\n'), /quantité × prix/);
+  }
+});
+
 test('deux remises distinctes, éco déjà incluse, références multiples conservées', async () => {
   const { controlerDetail } = await core();
   const c = controlerDetail(fictif());
