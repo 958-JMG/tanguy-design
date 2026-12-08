@@ -30,6 +30,14 @@
 const { completer } = require('./ai'); // modèle : niveau « standard » de services/ai.js
 const { createHash } = require('node:crypto');
 
+// Le descriptif, les lignes commerciales et les pièces éco d'un devis global
+// dépassent les 14 000 jetons précédemment autorisés. Ce plafond porte sur la
+// réponse entière (réflexion comprise), pas sur la taille du PDF. On garde un
+// appel unique en flux, borné à 8 minutes, et le refus des réponses tronquées.
+// Sonnet 5.5 accepte jusqu'à 128K en sortie ; 48K laisse de la place aux détails
+// sans imposer cette consommation aux documents courts.
+const MAX_TOKENS_DEVIS = 48000;
+
 const SCHEMA_PROMPT = `Tu es l'assistante de chiffrage de Tanguy Design (agence cuisine sur-mesure à Vannes). Tu reçois un DEVIS (et NON une facture), soit un devis client Tanguy préparé à partir de catalogues, soit un devis fournisseur émis par un fabricant ou un sous-traitant (meubles type Novamobili/Modulnova/Metron, plans de travail type Granit Evolution, électroménager, etc.). Ton but : en extraire les données fiables pour pré-remplir un devis client.
 
 Analyse ce PDF de devis fournisseur et retourne UNIQUEMENT un objet JSON valide (aucun texte avant/après, pas de markdown) selon ce schéma EXACT :
@@ -92,10 +100,12 @@ Analyse ce PDF de devis fournisseur et retourne UNIQUEMENT un objet JSON valide 
 RÈGLES :
 - Le champ le plus important est totaux.total_ht (le montant HORS taxes imprimé sur le document, sans appliquer de marge ni le convertir en prix d’achat). C'est la donnée pivot. Cherche « Totale Netto », « TOTAL HT », « total … € ». Si seul un TTC est donné avec un taux de TVA, déduis le HT.
 - totaux.eco_ht : montant total HT d’éco-participation explicitement imprimé ; null si absent. totaux.eco_incluse : true si ce montant est déjà dans total_ht, false si le document le présente comme supplément, null si ambigu. Ne jamais ajouter l’éco dans total_ht si elle n’y figure pas, ni compter deux fois une ligne « dont éco ».
+- Attention : eco_incluse décrit l'inclusion dans le TOTAL HT du document, pas dans les prix des articles. Articles 100 HT + ligne éco 2 HT = Total HT 102 : eco_incluse=true, même si l'éco est affichée séparément et ajoutée aux articles. Compare la somme des lignes (éco comprise) au total HT imprimé.
 - descriptif_complet : transcrire les détails techniques de TOUTES les pages, sans les condenser en deux phrases. Respecter les retours à la ligne. Le produit_resume reste un résumé séparé.
 - Montants = nombres (point décimal, pas de séparateur de milliers). Les devis italiens écrivent « EUR 7 762,00 » → renvoie 7762.00.
 - "prix_par_ligne_disponible" : mets false si le document ne montre PAS de prix unitaire/montant par ligne (cas fréquent des nomenclatures Novamobili « ADA » et Metron, où seul le total apparaît). Dans ce cas, "lignes_detail" doit être un tableau VIDE [].
 - Les documents clients Tanguy, y compris mobilier MODULNOVA et électroménager, doivent conserver TOUTES les lignes commerciales chiffrées, livraison et pose comprises. Une ligne avec plusieurs composants et codes reste UNE ligne vendable ; garde tous ses codes et tout son descriptif. Deux usages différents de la même référence restent deux lignes. Ne pas confondre MODULNOVA avec une nomenclature sans prix.
+- Ne déduplique JAMAIS deux lignes chiffrées identiques : deux meubles identiques restent deux achats distincts. En particulier, une ligne en bas d'une page et une ligne identique en haut de la suivante doivent toutes deux être transcrites si chacune porte quantité, prix et montant. Seuls les en-têtes, reports explicitement nommés et sous-totaux ne sont pas des articles. Relis chaque jonction entre pages et les sommes par section, sans inventer ni modifier un montant pour obtenir le total.
 - Remises : pu_ht = prix unitaire AVANT remise, hors éco. remise_ht = montant POSITIF de la réduction pour toute la ligne, remise_pct = pourcentage imprimé ; total_ht = net de la ligne APRÈS cette remise, AVANT remise globale, éco de la ligne comprise. Une réduction imprimée sur une ligne négative distincte doit être rattachée à son article, JAMAIS comptée à la fois dans la réduction et dans une ligne négative. La mention répétée dans le descriptif ne crée pas une seconde remise. Si le prix avant remise est absent, pu_ht = null (ne pas le recalculer).
 - Lorsqu'une ligne facturée distincte « Éco-participation » contient une ventilation par appareil dans son descriptif, conserve cette ligne et sa ventilation textuelle, et mets eco_ht = 0 sur les articles : ces montants ne sont PAS compris dans leurs nets imprimés. Exemple : appareil 100 HT et ligne éco 2 HT → article total_ht=100, eco_ht=0 ; ligne type=eco total_ht=2. Ne reporte jamais les 2 HT sur l'article en plus de la ligne éco.
 - totaux.remise_globale_ht/pct : remise globale, en valeur positive, séparée des remises par article ; null si aucune. totaux.total_ht est le net final APRÈS toutes les remises. Les sous-totaux et totaux ne sont jamais des articles.
@@ -180,7 +190,7 @@ function creerLecteur({ ia = completer, extraire, ttlMs = 10 * 60_000 } = {}) {
     const travail = (async () => {
       const debut = Date.now();
       const contenu = await contenuPdf(pdfBuffer, extraire);
-      const { texte, arret } = await ia({ niveau: 'standard', maxTokens: 14000, lectureLongue: true,
+      const { texte, arret } = await ia({ niveau: 'standard', maxTokens: MAX_TOKENS_DEVIS, lectureLongue: true,
         system: SCHEMA_PROMPT,
         messages: [{ role: 'user', content: [contenu.bloc, { type: 'text', text: 'Extrais les données de ce document selon le schéma demandé.' }] }] });
       if (arret === 'max_tokens') throw new Error('Le document contient trop de détails pour une seule analyse. Fais vérifier ou scinder le document ; aucun devis n’a été créé.');
