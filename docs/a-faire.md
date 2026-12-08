@@ -1,5 +1,14 @@
 # Tanguy Design — réalisé et suite
 
+## 8 décembre 2026 — Arrondi et deux devis globaux préparés localement · Codex
+
+- **Demande JMG** : corriger l’arrondi, préparer les deux imports aux montants signés, tester le parcours complet ; aucune création Pennylane pour l’instant.
+- **Correction prouvée** : `4,05 × 29,90` produit un résultat binaire légèrement inférieur au demi-centime. L’ancien contrôle refuse 121,10 € ; l’arrondi à la précision machine du montant le reconnaît maintenant. Comparaisons au centime inchangées : les vrais écarts restent bloqués, y compris les remises incohérentes.
+- **Préparation privée** : deux CSV conformes au modèle existant, 62 et 13 lignes, HT/TVA/TTC et éco inchangés. Cuisine 45 487,38 € TTC ; salle de bain 6 457,80 € TTC. Deux taux imprimés de remise incohérents sont conservés en texte, avec les euros et les nets signés comme données de calcul. Aucun code produit inventé ni prix d’achat ajouté. Absences de référence constatées dans les sources, à relire avant création. Conditions et échéanciers conservés ; PDF signés inchangés. Fichiers et détails client uniquement dans le dossier privé de preuves.
+- **Tests exécutés** : 772/772, zéro échec/ignoré. Deux parcours HTTP CSV → contrôle → client/projet fictifs → lignes → annexe → Pennylane simulé ; vrais écarts refusés, reprise sans doublon. Huit recettes UI complètes, Chromium et WebKit, 1280/390 px, les deux jeux de montants. Vérification des montants et de l’annexe reçus par le simulateur. Comparaison locale de chaque ligne des fichiers réels et calcul décimal indépendant. Aucun service réel utilisé par les tests.
+- **Limites** : correction uniquement locale, aucun push/fusion/déploiement. Aucun devis créé en production, aucun appel Pennylane réel ni envoi client. Lecture IA des PDF originaux non retestée en production ; les CSV utilisent le lecteur déterministe. Aucun rattachement à une vraie fiche client/projet validé et aucune livraison client confirmée.
+- **Passation** : branche `codex/tanguy-arrondi-import-20261208`, base `origin/main` 9e0eaf8, worktree `/Users/jmg/Developer/9-58/Travaux/tanguy-arrondi-import-20261208`, preuves et imports dans le dossier voisin `tanguy-arrondi-import-20261208-preuves`. Non poussé, donc non visible par Pilotage sur main. Prochaine étape sur accord distinct : publication puis recette sans création réelle ; création des devis dans Pennylane toujours suspendue à l’autorisation de JMG.
+
 ## 3 décembre 2026 — Correction du bouton publiée et recette en ligne · Codex
 
 - **En ligne** sur accord explicite JMG : PR [169](https://github.com/958-JMG/tanguy-design/pull/169), image `3cb4ac4a9acac7a9d90482f119333e08a8fcaf2f`, déploiement [47084652302](https://github.com/958-JMG/tanguy-design/actions/runs/47084652302) réussi ; image servie et santé HTTP 200 vérifiées. Suite 769/769 et quatre recettes locales Chromium/WebKit bureau/mobile réussies.
